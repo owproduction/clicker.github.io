@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 QuickLink | Клипер ссылок</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Шапка приложения -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-bolt"></i>
+                    <h1>QuickLink</h1>
+                </div>
+                <div class="theme-toggle">
+                    <button id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="header-subtitle">
+                <p>Сокращай, делись, отслеживай</p>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Карточка создания ссылки -->
+            <section class="input-section card">
+                <div class="section-header">
+                    <h2><i class="fas fa-link"></i> Создать короткую ссылку</h2>
+                    <p>Вставьте длинный URL и получите короткую версию</p>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-with-icon">
+                        <i class="fas fa-globe"></i>
+                        <input 
+                            type="url" 
+                            id="urlInput" 
+                            placeholder="https://example.com/очень-длинный-адрес-страницы"
+                            autocomplete="off"
+                        >
+                    </div>
+                    
+                    <div class="input-options">
+                        <div class="custom-alias">
+                            <i class="fas fa-pen"></i>
+                            <input 
+                                type="text" 
+                                id="customAlias" 
+                                placeholder="мой-псевдоним (опционально)"
+                                autocomplete="off"
+                            >
+                        </div>
+                        
+                        <div class="expiry-select">
+                            <i class="fas fa-clock"></i>
+                            <select id="expirySelect">
+                                <option value="never">Без срока</option>
+                                <option value="1h">1 час</option>
+                                <option value="24h">24 часа</option>
+                                <option value="7d">7 дней</option>
+                                <option value="30d">30 дней</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button id="shortenBtn" class="btn-primary">
+                        <i class="fas fa-magic"></i> Сократить ссылку
+                    </button>
+                </div>
+                
+                <div class="progress-bar hidden" id="progressBar">
+                    <div class="progress-fill"></div>
+                </div>
+            </section>
+
+            <!-- Результат -->
+            <section class="result-section card hidden" id="resultSection">
+                <div class="section-header">
+                    <h2><i class="fas fa-check-circle"></i> Готово!</h2>
+                    <p>Ваша короткая ссылка создана</p>
+                </div>
+                
+                <div class="result-url">
+                    <div class="result-display">
+                        <input 
+                            type="text" 
+                            id="shortUrlOutput" 
+                            readonly
+                            value="https://quicklink.ru/abc123"
+                        >
+                        <button id="copyBtn" class="btn-icon">
+                            <i class="far fa-copy"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="result-stats">
+                        <div class="stat">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Переходы: <strong id="clicksCount">0</strong></span>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-calendar"></i>
+                            <span>Истекает: <strong id="expiryDate">Никогда</strong></span>
+                        </div>
+                    </div>
+                    
+                    <div class="result-actions">
+                        <button id="shareBtn" class="btn-secondary">
+                            <i class="fas fa-share-alt"></i> Поделиться
+                        </button>
+                        <button id="qrBtn" class="btn-secondary">
+                            <i class="fas fa-qrcode"></i> QR-код
+                        </button>
+                        <button id="newLinkBtn" class="btn-secondary">
+                            <i class="fas fa-plus"></i> Новая ссылка
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- История ссылок -->
+            <section class="history-section card">
+                <div class="section-header">
+                    <h2><i class="fas fa-history"></i> История ссылок</h2>
+                    <button id="clearHistoryBtn" class="btn-small">
+                        <i class="fas fa-trash"></i> Очистить
+                    </button>
+                </div>
+                
+                <div class="history-list" id="historyList">
+                    <!-- Ссылки будут добавляться динамически -->
+                    <div class="empty-history">
+                        <i class="fas fa-link-slash"></i>
+                        <p>Здесь появятся ваши созданные ссылки</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Статистика -->
+            <section class="stats-section card">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-pie"></i> Статистика</h2>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-link"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalLinks">0</h3>
+                            <p>Всего ссылок</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-mouse-pointer"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalClicks">0</h3>
+                            <p>Всего переходов</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Футер -->
+        <footer class="app-footer">
+            <p>© 2023 QuickLink | Клипер для Telegram</p>
+            <div class="footer-links">
+                <a href="#" id="aboutBtn">О приложении</a>
+                <a href="#" id="helpBtn">Помощь</a>
+                <a href="#" id="donateBtn"><i class="fas fa-heart"></i> Поддержать</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Модальное окно QR-кода -->
+    <div class="modal-overlay hidden" id="qrModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-qrcode"></i> QR-код для ссылки</h3>
+                <button class="modal-close" id="closeQrModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="qr-code-container">
+                    <div class="qr-placeholder" id="qrPlaceholder">
+                        <!-- Здесь будет генерироваться QR-код -->
+                        <i class="fas fa-qrcode"></i>
+                        <p>QR-код будет сгенерирован здесь</p>
+                    </div>
+                </div>
+                <p class="qr-hint">Отсканируйте код для перехода по ссылке</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомление -->
+    <div class="notification hidden" id="notification">
+        <div class="notification-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="notificationText">Ссылка скопирована в буфер обмена!</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
